@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>lvnderrOS Optimize</title>
+<title>lvnderr Optimize</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -144,17 +144,7 @@ button { font-family: inherit; }
 @media(max-width:360px) {
     .home-brand { font-size: 22px; }
     .home-intro h1 { font-size: 24px; }
-
-    .app-item img {
-        width: 76px;
-        height: 76px;
-        border-radius: 18px;
-        object-fit: cover;
-        box-shadow: 0 5px 18px #0007;
-        background: rgba(255, 255, 255, 0.05);
-        display: block;
-    }
-
+    .app-item img { width: 65px; height: 65px; }
     .bottom-nav { gap: 35px; left: 14px; right: 14px; padding: 9px 15px; }
 }
 </style>
@@ -173,7 +163,7 @@ button { font-family: inherit; }
             <div class="home-brand">lvnderrOS</div>
             <div class="home-subtitle">ANIME DARK EDITION</div>
         </div>
-        <div class="home-version">V.7.0</div>
+        <div class="home-version">V.8.0</div>
     </div>
 
     <div class="anime-hero">
@@ -227,7 +217,6 @@ button { font-family: inherit; }
         </button>
     </div>
 
-    <!-- GRID KOSONG (Diisi Otomatis oleh JavaScript) -->
     <div class="app-grid" id="appGrid"></div>
 
     <div class="game-detail" id="gameDetail">
@@ -243,7 +232,7 @@ button { font-family: inherit; }
         <div id="systemContent"></div>
         <div class="log-container">
             <div class="log-title">Engine Output Terminal</div>
-            <div id="console-log">&gt; lvnderrOS Optimize engine terhubung. Siap digunakan!</div>
+            <div id="console-log">&gt; lvnderr Optimize engine terhubung. Siap digunakan!</div>
         </div>
     </div>
 </section>
@@ -261,8 +250,7 @@ button { font-family: inherit; }
 </nav>
 
 <script>
-/* === DAFTAR GAME POPULER (IKON STATIS) === */
-// Jika game diinstal, ikon akan diambil dari HP. Jika tidak, pakai ikon dari folder.
+/* === DAFTAR GAME POPULER === */
 let installedGames = JSON.parse(localStorage.getItem('lvnderr_games_v2')) || [
     { pkg: 'com.mobile.legends', name: 'Mobile Legends', icon: 'icons/mlbb.png' },
     { pkg: 'com.dts.freefiremax', name: 'Free Fire MAX', icon: 'icons/ffmax.png' },
@@ -280,22 +268,17 @@ let installedGames = JSON.parse(localStorage.getItem('lvnderr_games_v2')) || [
     { pkg: 'system', name: 'System Performance', icon: 'icons/system.png' }
 ];
 
-/* FUNGSI UNTUK MEMBUAT KOTAK APLIKASI OTOMATIS */
 function renderAppGrid() {
     const grid = document.getElementById("appGrid");
     grid.innerHTML = ""; 
     
     installedGames.forEach((game, index) => {
-        let imgSrc = game.icon; // Gunakan ikon lokal bawaan HTML
-        
-        // Jika tidak ada ikon lokal, coba minta dari Kotlin (jika game terinstal)
+        let imgSrc = game.icon;
         if (!imgSrc && game.pkg !== "system") {
             if (typeof lvnder !== 'undefined' && lvnder.getAppIconBase64) {
                 imgSrc = lvnder.getAppIconBase64(game.pkg);
             }
         }
-        
-        // Jika tetap kosong, pakai ikon default
         if (!imgSrc) imgSrc = "icons/default.png";
 
         const btn = document.createElement("button");
@@ -303,7 +286,6 @@ function renderAppGrid() {
         btn.style.animationDelay = `${index * 0.03}s`; 
         btn.onclick = () => openGame(game.pkg);
         
-        // Hapus alt agar tidak muncul teks rusak/kedip
         btn.innerHTML = `
             <img src="${imgSrc}" alt="">
             <span>${game.name}</span>
@@ -312,7 +294,6 @@ function renderAppGrid() {
     });
 }
 
-/* TOAST NOTIFICATION */
 function showToast(message, type = 'success') {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
@@ -326,7 +307,6 @@ function showToast(message, type = 'success') {
     }, 3000);
 }
 
-/* NAVIGATION */
 let currentPage = "home";
 let isNavigating = false;
 function showPage(page) {
@@ -352,9 +332,8 @@ function showPage(page) {
     }, 50);
 }
 
-/* FEATURE DATA */
+/* FEATURE DATA (BEBAS DARI lvndThread.sh) */
 const gameTweaks = [
-    { id: "lvndThread.sh", name: "RenderThread Booster", desc: "Memprioritaskan RenderThread game agar FPS stabil saat war." },
     { id: "lvnderSF", name: "SurfaceFlinger Optimizer", desc: "Tuning VSYNC adaptif dan optimasi rendering." },
     { id: "lvnderrRender", name: "SkiaGL Render Engine", desc: "Pengaturan rendering grafis Android." },
     { id: "lvnderrNetwork", name: "Network Latency Tuner", desc: "Pengaturan jaringan dan respons koneksi." },
@@ -376,12 +355,9 @@ const systemTweaks = [
     { id: "lvnderrCPU", name: "CPU Performance", desc: "Pengaturan profil CPU yang didukung perangkat." }
 ];
 
-/* OPEN & CLOSE GAME */
 function openGame(pkg) {
     const data = installedGames.find(g => g.pkg === pkg) || { name: pkg, pkg: pkg };
-    
     let imgSrc = data.icon;
-    // Jika tidak ada ikon statis, coba minta dari HP
     if (!imgSrc && pkg !== "system" && typeof lvnder !== 'undefined') {
         imgSrc = lvnder.getAppIconBase64(pkg);
     }
@@ -397,7 +373,6 @@ function openGame(pkg) {
     document.getElementById("selectedGameIcon").src = imgSrc;
     document.getElementById("selectedGameName").textContent = data.name;
     document.getElementById("selectedGameDescription").textContent = "Gaming Optimization Center";
-    // ... (sisa kode openGame biarkan sama seperti sebelumnya)
     document.getElementById("gameContent").innerHTML = "";
     document.getElementById("systemContent").innerHTML = "";
     
@@ -431,12 +406,15 @@ function closeGame() {
     }, 200);
 }
 
-/* RENDER FEATURES */
+/* RENDER FEATURES (DENGAN MEMORI TOGGLE) */
 function renderFeatures(features, target) {
     const container = document.getElementById(target);
     features.forEach(feature => {
+        // Cek apakah fitur ini sebelumnya sudah aktif (tersimpan di localStorage)
+        const isEnabled = localStorage.getItem('tweak_' + feature.id) === 'true';
+        
         const card = document.createElement("div");
-        card.className = "card";
+        card.className = "card" + (isEnabled ? " feature-enabled" : "");
         card.innerHTML = `
             <div class="feature-card">
                 <div class="feature-info">
@@ -444,7 +422,7 @@ function renderFeatures(features, target) {
                     <p>${feature.desc}</p>
                 </div>
                 <label class="switch">
-                    <input type="checkbox" data-binary="${feature.id}" onchange="eksekusiTweak(this)">
+                    <input type="checkbox" data-binary="${feature.id}" onchange="eksekusiTweak(this)" ${isEnabled ? 'checked' : ''}>
                     <span class="slider"></span>
                 </label>
             </div>
@@ -456,7 +434,7 @@ function renderFeatures(features, target) {
 /* BINARY BRIDGE (ASYNC WRAPPER) */
 const allowedBinaries = new Set([
     "lvnderSF", "lvnderthermal", "lvnderrPERF", "lvnderrRender", "lvnderr60HZ", "lvnderr90HZ", "lvnderr120HZ", "lvnderrdevice", "lvnderrNetwork", "lvnderrWindows", "lvnderrSqlite", "lvnderrDriverGame", "lvnderrCPU", "lvnderMLBB", "lvnderapp",
-    "lvnderrpreload", "lvndThread.sh"
+    "lvnderrpreload"
 ]);
 
 let callbackCounter = 0;
@@ -487,7 +465,7 @@ function updateLog(message, color = "#bb86fc") {
     }, 100);
 }
 
-/* EXECUTE TWEAK */
+/* EXECUTE TWEAK (DENGAN PENYIMPANAN STATUS) */
 async function eksekusiTweak(input) {
     const binary = input.dataset.binary;
     const enabled = input.checked;
@@ -512,26 +490,20 @@ async function eksekusiTweak(input) {
         if (binary === "lvnderrpreload") {
             window.lvnder.togglePreloadService(state);
             if (card) card.classList.toggle("feature-enabled", enabled);
-            updateLog(enabled ? "Preloader Aktif (Auto-Refresh 5s)" : "Preloader Dimatikan", "#00e676");
+            updateLog(enabled ? "Preloader Aktif" : "Preloader Dimatikan", "#00e676");
+            localStorage.setItem('tweak_' + binary, enabled); // Simpan status
             input.disabled = false;
             return; 
-        }
-
-        if (binary === "lvndThread.sh") {
-            const raw = window.lvnder.toggleRenderThread(state);
-            const result = typeof raw === "string" ? JSON.parse(raw) : raw;
-            if (!result || result.success !== true) throw new Error(result?.error || "Eksekusi binary gagal.");
-            if (card) card.classList.toggle("feature-enabled", enabled);
-            updateLog(result.output, "#00e676");
-            input.disabled = false;
-            return;
         }
 
         const raw = await execAsync(binary, state);
         const result = typeof raw === "string" ? JSON.parse(raw) : raw;
         if (!result || result.success !== true) throw new Error(result?.error || "Eksekusi binary gagal.");
+        
         if (card) card.classList.toggle("feature-enabled", enabled);
         updateLog(result.output || binary + " berhasil dijalankan.", "#00e676");
+        
+        localStorage.setItem('tweak_' + binary, enabled); // Simpan status
     } catch (error) {
         input.checked = !enabled;
         if (card) card.classList.toggle("feature-enabled", !enabled);
@@ -546,36 +518,29 @@ function tambahGame() {
     const pkg = document.getElementById("newGamePackage").value.trim();
     if (!pkg) return showToast("Masukkan nama paket game!", "error");
     
-    // Cek apakah game sudah ada di list
     if (installedGames.some(g => g.pkg === pkg)) {
         return showToast("Game sudah ada di daftar!", "error");
     }
 
-    // Ambil nama asli game dari Kotlin
     let appName = pkg;
     if (typeof lvnder !== 'undefined' && lvnder.getAppName) {
         appName = lvnder.getAppName(pkg);
     }
 
-    // Jika nama sama dengan pkg, berarti aplikasi tidak terinstal
     if (appName === pkg) {
          return showToast("Aplikasi tidak ditemukan di HP ini.", "error");
     }
 
-    // Tambahkan ke array dan simpan
     installedGames.push({ pkg: pkg, name: appName });
     localStorage.setItem('lvnderr_games_v2', JSON.stringify(installedGames));
     
     showToast("Berhasil ditambahkan: " + appName, "success");
     document.getElementById("newGamePackage").value = "";
     
-    // Render ulang grid
     renderAppGrid();
 }
 
-/* =================================
-   STATUS SHIZUKU & DEVICE INFO
-================================= */
+/* STATUS SHIZUKU & DEVICE INFO */
 function updateShizukuStatus(isConnected) {
     const statusEl = document.getElementById("shizuku-status");
     if (isConnected) {
@@ -587,16 +552,13 @@ function updateShizukuStatus(isConnected) {
     }
 }
 
-/* INITIALIZATION */
 document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("homePage").style.display = "block";
     document.getElementById("appsPage").style.display = "none";
     currentPage = "home";
 
-    // Render daftar game secara otomatis
     renderAppGrid();
 
-    // Simulasi pemuatan data Device Info (Skeleton Loading)
     setTimeout(() => {
         try {
             if (typeof lvnder !== 'undefined' && lvnder.getDeviceInfo) {
