@@ -12,8 +12,7 @@ class LvnderUserService(
         "lvnderapp", "lvnderMLBB", "lvnderr60HZ", "lvnderr90HZ", "lvnderr120HZ",
         "lvnderrCPU", "lvnderrdevice", "lvnderrDriverGame", "lvnderrNetwork",
         "lvnderrPERF", "lvnderrRender", "lvnderrSqlite", "lvnderrWindows",
-        "lvnderSF", "lvnderthermal", "lvnderrpreload",
-        "lvndThread.sh", "lvndaddgame.sh"
+        "lvnderSF", "lvnderthermal", "lvnderrpreload"
     )
 
     override fun exec(binary: String, state: String): String {
@@ -27,27 +26,6 @@ class LvnderUserService(
             file.outputStream().use { output -> input.copyTo(output) }
         }
         check(file.setExecutable(true, true) || file.canExecute()) { "Tidak bisa memberikan izin eksekusi" }
-
-        // === LOGIKA UNTUK SCRIPT SHELL (RENDERTHREAD BOOSTER) ===
-        if (binary == "lvndThread.sh") {
-            return if (state == "aktif") {
-                ProcessBuilder("sh", file.absolutePath).start()
-                "RenderThread Booster Aktif di background."
-            } else {
-                try {
-                    Runtime.getRuntime().exec("pkill -f lvndThread.sh").waitFor()
-                } catch (_: Exception) {}
-                "RenderThread Booster Dimatikan."
-            }
-        }
-
-        // === LOGIKA UNTUK MENAMBAH GAME ===
-        if (binary == "lvndaddgame.sh") {
-            val process = ProcessBuilder("sh", file.absolutePath, state).redirectErrorStream(true).start()
-            val output = process.inputStream.bufferedReader().use { it.readText() }
-            process.waitFor()
-            return output.ifBlank { "Game berhasil ditambahkan" }
-        }
 
         // === LOGIKA UNTUK ILLUMINATI PRELOADER ===
         if (binary == "lvnderrpreload") {
